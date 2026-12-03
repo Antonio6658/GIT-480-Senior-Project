@@ -120,14 +120,6 @@
         padding: var(--space-lg);
     }
 
-    .search-bar{
-        display: flex;
-        margin: 0 auto;
-        gap: var(--space-sm);
-        max-inline-size: 600px;
-        margin-block-end: var(--space-lg);
-    }
-
     .trending{
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
@@ -303,6 +295,7 @@
     .search-bar input[type="text"]{
         flex: 1;
         border-radius: 4px;
+        padding: var(--space-sm) var(--space-md);
    }
 
     .search-bar button{
@@ -331,6 +324,15 @@
 
     .suggestion:hover{
         background-color: #f0f0f0;
+    }
+
+    .search-bar{
+        position: relative;
+        display: flex;
+        margin: 0 auto;
+        gap: var(--space-sm);
+        max-inline-size: 600px;
+        margin-block-end: var(--space-lg);
     }
 
     @container card-grid-container (min-width: 500px) {
