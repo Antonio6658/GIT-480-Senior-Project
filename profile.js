@@ -56,5 +56,20 @@ onAuthStateChanged(auth, async (user) => {
         authStatus.classList.add("logged-in-badge");
         logoutBtn.style.display = "inline-block";
         dashContent.style.display = "block";
+
+        // load user data into page
+        populateProfile(currentUserData);
+        loadMessages();
+        loadAppointments();
+    } else{
+        // redirect users to the login page if not verified
+        window.location.href = "login.html";
     }
-})
+});
+
+// sign out the user when the logout button is clicked
+
+logoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+    window.location.href = "login.html";
+});
