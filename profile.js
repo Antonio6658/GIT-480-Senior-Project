@@ -30,5 +30,31 @@ onAuthStateChanged(auth, async (user) => {
     let dashContent = document.getElementById("dashboard-content");
     // variable to let user log out 
     let logoutBtn = document.getElementById("logout-btn");
-    
+
+// when user is verified store session and load profile
+    if (user){
+        currentUser = user;
+        let userSnap = await getDoc(doc(db, "users", user.uid));
+        
+        // fill dashboard with user data if exists, otherwise is empty
+        if (userSnap.exists()) {
+            currentUserData = userSnap.data();
+        } else{
+            currentUserData = {};
+        }
+
+        // use username if Active, will show email if no username set.
+        let displayName;
+        if(currentUserData.username) {
+            displayName = currentUserData.username;
+        } else{
+            displayName = user.email;
+        }
+
+        // Shows active user info and reveals controls
+        authStatus.textContent = `Logged in as ${displayName}`;
+        authStatus.classList.add("logged-in-badge");
+        logoutBtn.style.display = "inline-block";
+        dashContent.style.display = "block";
+    }
 })
