@@ -22,14 +22,17 @@
                     <li><a href="search.html">Search</a></li>
                     <li><a href="blog.html">Blog</a></li>
                     <li><a aria-current="page" href="#">Profile</a></li>
-                    <li><a href="login.html">Login</a></li>
                 </ul>
             </nav>
         </div>
+        <span id="auth-status"></span>
+        <button id="logout-btn" style="display: none;">Log Out</button>
     </header>
-    <main>
+
+    <main id="dashboard-content" style="display: none;">
         <h1>Profile</h1>
         <div class="separator">
+
             <section class="settings">
                 <h2>Settings</h2>
                 <form id="profile-form">
@@ -68,13 +71,28 @@
                     <button type="submit">Send Message</button>
                 </form>
             </section>
-            <!-- if unable to code an accurate inbox message with JS, use href="mailto:" as a short work around. -->
-            <section>
-                <h2>Upcoming Meetings</h2>
-                <div></div>
+
+            <section class="meetings">
+                <h2>Upcoming Meetings <span id="apt-badge" class="badge">0</span></h2>
+                
+                <form id="apt-form">
+                    <label for="apt-user">Meet With:</label>
+                    <input type="text" id="apt-user" name="apt-user" required>
+
+                    <label for="apt-date">Date:</label>
+                    <input type="date" id="apt-date" name="apt-date" required>
+
+                    <label for="apt-time">Time:</label>
+                    <input type="time" id="apt-time" name="apt-time" required>
+
+                    <button type="submit">Schedule Meeting</button>
+                </form>
+
+                <div id="meetings-list"></div>
             </section>
         </div>
     </main>
+    <script type="module" src="profile.js"></script>
     <footer><p>&copy; Copyright 2026<br>
                 All rights reserved.</p></footer>
 </body>

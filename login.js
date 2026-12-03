@@ -35,7 +35,25 @@ let loginForm = document.getElementById("login-form");
 loginForm.addEventListener("submit", async(e) =>{
     // prevent default submission for form
     e.preventDefault();
+
+    // variables for email and password value storage
+    let email = document.getElementById("login-email").value;
+    let password = document.getElementById("login-password").value;
+
+    // try catch block for error handling for form
+    try{
+        // verify user information email and password
+        await signInWithEmailAndPassword(auth, email, password);
+
+        // redirect user to their profile dashboard
+        window.location.href = "profile.html";
     
+    } catch(error){
+        // error messaging
+        console.error(error);
+        authMessage.textContent = "login failed: " + error.message;
+        authMessage.style.color = "red";
+    }
 });
 
 
@@ -66,14 +84,22 @@ signupForm.addEventListener("submit", async (e) =>{
         // send user info to database
         await setDoc(doc(db, "users", user.uid), {
             email: user.email,
+            username: email.split("@")[0],
+            bio: "",
+            hobby: "",
+            role: "",
+            blockedUsers: [],
             createdAt: new Date()
         });
         // confirm user info was created
         alert("User info created");
+        window.location.href = "profile.html";
     }
 
     // error message catch block shows firebase error
     catch(error){
         console.error(error);
+        authMessage.textContent = "Sign up failed: " + error.message;
+        authMessage.style.color = "red";
     }
 });
