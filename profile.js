@@ -17,3 +17,18 @@ const firebaseConfig = {
 let app = initializeApp(firebaseConfig);
 let auth = getAuth(app);
 let db = getFirestore(app);
+
+// user variables for holding user data
+let currentUser = null;
+let userData = null;
+
+// authenticator and login indicator
+onAuthStateChanged(auth, async (user) => {
+    // variable to show if user is logged in
+    let authStatus = document.getElementById("auth-status");
+    // shows user dashboard information
+    let dashContent = document.getElementById("dashboard-content");
+    // variable to let user log out 
+    let logoutBtn = document.getElementById("logout-btn");
+    
+})
