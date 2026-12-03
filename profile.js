@@ -22,14 +22,14 @@ let db = getFirestore(app);
 let currentUser = null;
 let currentUserData = null;
 
-
 // variable to let user log out 
 let logoutBtn = document.getElementById("logout-btn");
 
+// variable to show if user is logged in
+let authStatus = document.getElementById("auth-status");
+
 // authenticator and login indicator
 onAuthStateChanged(auth, async (user) => {
-    // variable to show if user is logged in
-    let authStatus = document.getElementById("auth-status");
     // shows user dashboard information
     let dashContent = document.getElementById("dashboard-content");
     
@@ -56,7 +56,6 @@ onAuthStateChanged(auth, async (user) => {
 
         // Shows active user info and reveals controls
         authStatus.textContent = `Logged in as ${displayName}`;
-       
         logoutBtn.style.display = "inline-block";
         dashContent.style.display = "block";
 
@@ -97,38 +96,51 @@ function populateProfile(data){
     }
 
     if (data.role) {
-        let radio = document.querySelector('input[name="role"][value="${data.role}"]');
+        let radio = document.querySelector(`input[name="role"][value="${data.role}"]`);
         if (radio) {
             radio.checked = true;
         }
     }
 
+    // event listener
     document.getElementById("profile-form").addEventListener("submit", async (e) =>{
+       // prevent default submission
        e.preventDefault();
        
+    //    stores updated values for user profile info
        let updatedUsername = document.getElementById("name").value.trim();
        let updatedBio = document.getElementById("desc").value.trim();
        let updatedHobby = document.getElementById("hobby").value.trim();
-    
        let userRole = document.querySelector('input[name="role"]:checked');
        let selectedRole = "";
+    
+        // marks the role that the user has selected or updated
        if (userRole) {
         selectedRole = userRole.value;
        }
 
-       await updateDoc(doc(db, "users", currentUser.uid), {
+    //    error handling try catch block
+       try{
+        // wait for db to store user fields for updates
+        await setDoc(doc(db, "users", currentUser.uid), {
             username: updatedUsername,
             bio: updatedBio,
             hobby: updatedHobby,
             role: selectedRole
-    });
+         },  {merge: true}); //creates document if missing
 
-    // Update local data and the top status bar
-    currentUserData.username = updatedUsername;
-    authStatus.textContent = `Logged in as ${updatedUsername}`;
-    alert("Profile updated!");
+        // if users data doesn't exist yet, create empty object and update user info
+        if(!currentUserData) currentUserData = {};
+        currentUserData.username = updatedUsername;
+
+        // reflects username for logged in user
+        authStatus.textContent = `Logged in as ${updatedUsername}`;
+        alert("Profile created.");
+    } catch(error){
+        console.error("Error saving info:", error);
+        alert("failed to update:" + error.message);
+    }
 });
-
-
 }
+
 
