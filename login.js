@@ -71,7 +71,6 @@ signupForm.addEventListener("submit", async (e) =>{
     // store user password in variable
     let password = document.getElementById("signup-password").value;
     
-
     // try catch block
     try{
         // store user credentials in variable communicate with firebase
