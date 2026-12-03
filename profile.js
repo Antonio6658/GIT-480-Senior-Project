@@ -20,7 +20,11 @@ let db = getFirestore(app);
 
 // user variables for holding user data
 let currentUser = null;
-let userData = null;
+let currentUserData = null;
+
+
+// variable to let user log out 
+let logoutBtn = document.getElementById("logout-btn");
 
 // authenticator and login indicator
 onAuthStateChanged(auth, async (user) => {
@@ -28,8 +32,7 @@ onAuthStateChanged(auth, async (user) => {
     let authStatus = document.getElementById("auth-status");
     // shows user dashboard information
     let dashContent = document.getElementById("dashboard-content");
-    // variable to let user log out 
-    let logoutBtn = document.getElementById("logout-btn");
+    
 
 // when user is verified store session and load profile
     if (user){
@@ -53,14 +56,12 @@ onAuthStateChanged(auth, async (user) => {
 
         // Shows active user info and reveals controls
         authStatus.textContent = `Logged in as ${displayName}`;
-        authStatus.classList.add("logged-in-badge");
+       
         logoutBtn.style.display = "inline-block";
         dashContent.style.display = "block";
 
         // load user data into page
         populateProfile(currentUserData);
-        loadMessages();
-        loadAppointments();
     } else{
         // redirect users to the login page if not verified
         window.location.href = "login.html";
@@ -84,21 +85,50 @@ function populateProfile(data){
     }
 
     if (data.bio) {
-        document.getElementById("name").value = data.bio;
+        document.getElementById("desc").value = data.bio;
     } else {
-        document.getElementById("name").value = "";
+        document.getElementById("desc").value = "";
     }
 
     if (data.hobby) {
-        document.getElementById("name").value = data.hobby;
+        document.getElementById("hobby").value = data.hobby;
     } else {
-        document.getElementById("name").value = "";
+        document.getElementById("hobby").value = "";
     }
 
     if (data.role) {
-        let radio = document.querySelector(`input[name="role][value="${data.role}"]`);
+        let radio = document.querySelector('input[name="role"][value="${data.role}"]');
         if (radio) {
             radio.checked = true;
         }
     }
+
+    document.getElementById("profile-form").addEventListener("submit", async (e) =>{
+       e.preventDefault();
+       
+       let updatedUsername = document.getElementById("name").value.trim();
+       let updatedBio = document.getElementById("desc").value.trim();
+       let updatedHobby = document.getElementById("hobby").value.trim();
+    
+       let userRole = document.querySelector('input[name="role"]:checked');
+       let selectedRole = "";
+       if (userRole) {
+        selectedRole = userRole.value;
+       }
+
+       await updateDoc(doc(db, "users", currentUser.uid), {
+            username: updatedUsername,
+            bio: updatedBio,
+            hobby: updatedHobby,
+            role: selectedRole
+    });
+
+    // Update local data and the top status bar
+    currentUserData.username = updatedUsername;
+    authStatus.textContent = `Logged in as ${updatedUsername}`;
+    alert("Profile updated!");
+});
+
+
 }
+

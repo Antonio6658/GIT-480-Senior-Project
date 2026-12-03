@@ -164,7 +164,7 @@
         transition: height 0.2s ease;
     }
 
-    .settings, .inbox, .signup{
+    .settings, .inbox, .signup, .login{
         background-color: var(--card-color);
         padding: var(--space-lg);
         border-radius: 8px;
@@ -172,7 +172,7 @@
         margin-block-end: var(--space-lg);
     }
 
-    .signup label, .signup button{
+    .signup label, .signup button, .login label, .login button{
         display: block; 
     }
 
