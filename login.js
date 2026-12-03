@@ -18,6 +18,27 @@ let app = initializeApp(firebaseConfig);
 let auth = getAuth(app);
 let db = getFirestore(app);
 
+// variable that displays messages
+let authMessage = document.getElementById("auth-message");
+
+// automatically redirect to profile dashboard if already logged in
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        window.location.href = "profile.html";
+    }
+});
+
+// variable to get the login form information
+let loginForm = document.getElementById("login-form");
+
+// listener for when user submits
+loginForm.addEventListener("submit", async(e) =>{
+    // prevent default submission for form
+    e.preventDefault();
+    
+});
+
+
 // pulls user info from signup form
 let signupForm = document.getElementById("signup-form");
 
