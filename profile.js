@@ -73,3 +73,32 @@ logoutBtn.addEventListener("click", async () => {
     await signOut(auth);
     window.location.href = "login.html";
 });
+
+function populateProfile(data){
+
+    // fill the profile form inputs with user data
+    if (data.username) {
+        document.getElementById("name").value = data.username;
+    } else {
+        document.getElementById("name").value = "";
+    }
+
+    if (data.bio) {
+        document.getElementById("name").value = data.bio;
+    } else {
+        document.getElementById("name").value = "";
+    }
+
+    if (data.hobby) {
+        document.getElementById("name").value = data.hobby;
+    } else {
+        document.getElementById("name").value = "";
+    }
+
+    if (data.role) {
+        let radio = document.querySelector(`input[name="role][value="${data.role}"]`);
+        if (radio) {
+            radio.checked = true;
+        }
+    }
+}
