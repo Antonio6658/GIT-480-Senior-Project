@@ -431,6 +431,119 @@
         background-color: var(--accent);
     }
 
+    /* BOOKING BOX */
+    #booking-section {
+        background-color: var(--card-color);
+        border: var(--border);
+        border-top: 4px solid var(--other-accent);
+        border-radius: 8px;
+        padding: var(--space-lg);
+        margin-block: var(--space-lg);
+        box-shadow: var(--box-shadow);
+    }
+
+    #search-booking-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    #search-booking-form input[type="date"],
+    #search-booking-form input[type="time"] {
+        padding: 0.5rem;
+        border: var(--border);
+        border-radius: 4px;
+        background-color: var(--card-color);
+        color: var(--font-text);
+        font-family: var(--font-family);
+    }
+
+    #search-booking-form button[type="submit"] {
+        background-color: var(--primary);
+        color: var(--card-color);
+        border: none;
+        padding: 0.65rem 1.25rem;
+        border-radius: 4px;
+        font-family: var(--font-family);
+        font-weight: bold;
+        cursor: pointer;
+        margin-block-start: var(--space-sm);
+    }
+
+    #search-booking-form button[type="submit"]:hover {
+        background-color: var(--accent);
+    }
+
+    #cancel-booking-btn {
+        background-color: transparent;
+        width: 15%;
+        color: var(--accent);
+        border: var(--border);
+        padding: 0.8rem 1.5rem;
+        border-radius: 4px;
+        font-family: var(--font-family);
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    #cancel-booking-btn:hover {
+        background-color: var(--accent);
+        color: var(--card-color);
+    }
+
+    /* PROFILE DASHBOARD */
+    #meetings-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        margin-block-start: var(--space-md);
+    }
+
+    .meeting-card {
+        background-color: var(--card-color);
+        border: var(--border);
+        color: var(--font-text);
+        font-family: var(--font-family);
+        border-left: 5px solid var(--primary);
+        border-radius: 6px;
+        padding: var(--space-md);
+        box-shadow: var(--box-shadow);
+    }
+
+    .meeting-card h3 {
+        font-family: var(--heading);
+        color: var(--accent);
+        margin-block-end: 0.35rem;
+    }
+
+    .cancel-apt-btn {
+        margin-block-start: var(--space-sm);
+        background-color: var(--accent);
+        color: var(--card-color);
+        border: none;
+        padding: 0.45rem 0.9rem;
+        border-radius: 4px;
+        font-family: var(--font-family);
+        font-weight: bold;
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+    }
+
+    .cancel-apt-btn:hover {
+        opacity: 0.85;
+    }
+/* 
+    supported hobbies on search page. */
+    .supported-hobbies{
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+        list-style-type: none;
+        font-family: var(--heading);
+        font-weight: bold;
+        color: var(--accent);
+        gap: var(--space-lg);
+        padding-inline-start: 2rem 4rem;
+    }
 }
 
 @layer utilities{
