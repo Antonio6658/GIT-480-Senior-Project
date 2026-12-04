@@ -51,7 +51,7 @@ let hobbies = [
     {
         title: "Gaming",
         image: "images/pcgaming.jpg",
-        description: "Using a device to play games on a screen and using a controller or keyboard. PC, Consoles, handheld consoles. Some examples include using a personal computer, Playstation, Switch.",
+        description: "Using a device to play games on a screen and using a controller or keyboard. PC, Consoles, handheld consoles. Some examples include using a personal computer, Playstation, Switch. Also includes table top games, board games, and any other method of gaming.",
         mentors: []
     },
     {
