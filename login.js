@@ -22,7 +22,7 @@ let db = getFirestore(app);
 let authMessage = document.getElementById("auth-message");
 
 // added to pause automatic redirects while new acc is saving
-    isSigningUp = false;
+let isSigningUp = false;
 
 // automatically redirect to profile dashboard if already logged in
 onAuthStateChanged(auth, (user) => {
