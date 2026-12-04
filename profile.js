@@ -216,7 +216,7 @@ async function loadUserMeetings() {
 
         // If user has no meetings, show a placeholder message
         if (allMeetings.length === 0) {
-            meetingsList.innerHTML = "<p>No upcoming meetings scheduled.</p>";
+            meetingsList.innerHTML = "<p>No upcoming scheduled.</p>";
             return;
         }
 

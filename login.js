@@ -114,7 +114,6 @@ signupForm.addEventListener("submit", async (e) =>{
             // save the selected hobby if signed up as mentor
             hobby: role === "mentor" ? hobby : "",
             role: "",
-            blockedUsers: [],
             createdAt: new Date()
         });
         // confirm user info was created
