@@ -49,7 +49,7 @@ let hobbies = [
         mentors: []
     },
     {
-        title: "Video Games",
+        title: "Gaming",
         image: "images/pcgaming.jpg",
         description: "Using a device to play games on a screen and using a controller or keyboard. PC, Consoles, handheld consoles. Some examples include using a personal computer, Playstation, Switch.",
         mentors: []
@@ -61,7 +61,7 @@ let hobbies = [
         mentors: []
     },
     {
-        title: "Cooking",
+        title: "Food",
         image: "images/cooking.jpg",
         description: "A creative method to experiment in the kitchen. Using different flavors and sharing food with others.",
         mentors: []
@@ -82,9 +82,9 @@ let hobbies = [
     },
 
     {
-        title: "Drawing",
+        title: "Creative",
         image: "images/drawing.jpg",
-        description: "On paper or digital canvas, making creative images by using various techniques to showcase a person's talent and skill.",
+        description: "Designing artwork through physical or digital means. Including pottery, drawing, painting, and any other method of creative art.",
         mentors: []
     },
 
