@@ -247,6 +247,43 @@ function runSearch(event) {
     }
   }
 
+//   listen for click events inside the search results container
+  resultsContainer.addEventListener("click", (event) => {
+    // check for booked appointment button
+    if(event.target.classList.contains("book-mentor-btn")){
+        // verify user is logged in before booking
+        if(!currentUser) {
+            alert("Please log in to book an appointment.");
+            window.location.href ="login.html";
+            return;
+        }
+
+        // extract mentor id and username and hobby title stored in button
+        let mentorUid = event.target.getAttribute("data-uid");
+        let mentorName = event.target.getAttribute("data-username");
+        let hobbyTitle = event.target.getAttribute("data-hobby");
+
+        // prevent mentors from booking with themselves
+        if (mentorUid === currentUser.uid){
+            alert("Cannot book with yourself.");
+            return;
+        }
+
+        // display mentors name and hobby in booking section
+        document.getElementById("selected-mentor-name").textContent = mentorName;
+        document.getElementById("selected-hobby-name").textContent = hobbyTitle;
+
+        // populate hidden form inputs so they can be submitted to the database later
+        document.getElementById("booking-mentor-uid").value = mentorUid;
+        document.getElementById("booking-mentor-name").value = mentorName;
+        document.getElementById("booking-hobby").value = hobbyTitle;
+
+        // reveal the hidden booking section on the page
+        document.getElementById("booking-section").style.display = "block";
+    }
+});
+
+
 // displays error message if no hobbies match, otherwise displays hobby info
     if (html === "") {
         resultsContainer.innerHTML = "<p>No hobbies found matching your search.</p>";

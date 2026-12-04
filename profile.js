@@ -144,6 +144,177 @@ function populateProfile(data){
     }
 });
 
+// Function to fetch and display all meetings where the user is either the mentee OR the mentor
+async function loadUserMeetings() {
+    let meetingsList = document.getElementById("meetings-list");
+    let aptBadge = document.getElementById("apt-badge");
+
+    try {
+        // Appointments where the logged-in user is the mentee
+        let menteeQuery = query(collection(db, "appointments"), where("menteeUid", "==", currentUser.uid));
+        let menteeSnap = await getDocs(menteeQuery);
+
+        // Appointments where the logged-in user is the mentor
+        let mentorQuery = query(collection(db, "appointments"), where("mentorUid", "==", currentUser.uid));
+        let mentorSnap = await getDocs(mentorQuery);
+
+    
+        // Store all found meetings in a single array
+        let allMeetings = [];
+
+        menteeSnap.forEach((docSnap) => {
+            let data = docSnap.data();
+            allMeetings.push({
+                id: docSnap.id,
+                perspective: "Mentee",
+                mentorUid: data.mentorUid,
+                mentorName: data.mentorName,
+                menteeUid: data.menteeUid,
+                menteeName: data.menteeName,
+                hobby: data.hobby,
+                date: data.date,
+                time: data.time,
+                status: data.status
+            });
+        });
+
+        mentorSnap.forEach((docSnap) => {
+            let data = docSnap.data();
+            allMeetings.push({
+                id: docSnap.id,
+                perspective: "Mentor",
+                mentorUid: data.mentorUid,
+                mentorName: data.mentorName,
+                menteeUid: data.menteeUid,
+                menteeName: data.menteeName,
+                hobby: data.hobby,
+                date: data.date,
+                time: data.time,
+                status: data.status
+            });
+        });
+
+        // Update the badge counter with total number of upcoming meetings
+        aptBadge.textContent = allMeetings.length;
+
+        // If user has no meetings, show a placeholder message
+        if (allMeetings.length === 0) {
+            meetingsList.innerHTML = "<p>No upcoming meetings scheduled.</p>";
+            return;
+        }
+
+        // Build HTML for each meeting card
+        let meetingsHTML = "";
+        for (let meeting of allMeetings) {
+            // Show the other person's name depending on whether current user is mentor or mentee
+            let partnerLabel = "";
+            if (meeting.perspective === "Mentee") {
+                partnerLabel = `Mentor: ${meeting.mentorName}`;
+            } else {
+                partnerLabel = `Mentee: ${meeting.menteeName}`;
+            }
+
+            // Use the meeting hobby if it exists, otherwise default to "General Session"
+            let sessionHobby = "General Session";
+            if (meeting.hobby) {
+                sessionHobby = meeting.hobby;
+            }
+
+            meetingsHTML += `
+                <div class="meeting-card">
+                    <h4>${sessionHobby} (${meeting.perspective} Session)</h4>
+                    <p><strong>${partnerLabel}</strong></p>
+                    <p>Date: ${meeting.date} at ${meeting.time}</p>
+                    <button type="button" class="cancel-apt-btn" data-id="${meeting.id}">Cancel Meeting</button>
+                </div>
+            `;
+        }
+
+        meetingsList.innerHTML = meetingsHTML;
+    } catch (error) {
+        console.error("Error loading meetings:", error);
+        meetingsList.innerHTML = "<p>Error loading meetings.</p>";
+    }
+}
+
+// Listen for clicks on "Cancel Meeting" buttons inside #meetings-list
+document.getElementById("meetings-list").addEventListener("click", async (e) => {
+    if (e.target.classList.contains("cancel-apt-btn")) {
+        let aptId = e.target.getAttribute("data-id");
+        try {
+            // Delete the appointment document from Firestore and reload the list
+            await deleteDoc(doc(db, "appointments", aptId));
+            alert("Meeting canceled.");
+            loadUserMeetings();
+        } catch (error) {
+            console.error("Error canceling meeting:", error);
+            alert("Could not cancel meeting: " + error.message);
+        }
+    }
+});
+
+// listen for manual meeting form submission
+document.getElementById("apt-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // get form values
+    let otherPerson = document.getElementById("apt-user").value.trim();
+    let date = document.getElementById("apt-date").value;
+    let time = document.getElementById("apt-time").value;
+
+    // use username if available, otherwise use the first part of their email
+    let myName = currentUser.email.split("@")[0];
+    if (currentUserData && currentUserData.username) {
+        myName = currentUserData.username;
+    }
+
+    // set default values for mentor, mentee, and hobby
+    let mentorUid = "manual";
+    let mentorName = otherPerson;
+    let menteeUid = "manual";
+    let menteeName = otherPerson;
+    let sessionHobby = "General";
+
+    // assign the logged-in user to either the mentor or mentee spot based on their role
+    if (currentUserData.role === "mentor") {
+        mentorUid = currentUser.uid;
+        mentorName = myName;
+    } else if (currentUserData.role === "mentee") {
+        menteeUid = currentUser.uid;
+        menteeName = myName;
+    }
+
+    // use the user's saved hobby if they have one set
+    if (currentUserData.hobby) {
+        sessionHobby = currentUserData.hobby;
+    }
+
+    try {
+        // save meeting to database based on user role
+        await addDoc(collection(db, "appointments"), {
+            mentorUid: mentorUid,
+            mentorName: mentorName,
+            menteeUid: menteeUid,
+            menteeName: menteeName,
+            hobby: sessionHobby,
+            date: date,
+            time: time,
+            status: "Scheduled",
+            createdAt: new Date()
+        });
+
+        // show confirmation to user, clear form, and refresh meetings list
+        alert("Meeting scheduled!");
+        document.getElementById("apt-form").reset();
+        loadUserMeetings();
+    } catch (error) {
+        // error handling
+        console.error("Error scheduling meeting:", error);
+        alert("Failed to schedule meeting: " + error.message);
+    }
+});
+
+
 
 
 
