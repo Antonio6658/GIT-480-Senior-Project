@@ -115,7 +115,7 @@
     }
 
     nav a:hover{
-        color: var(--primary);
+        color: var(--accent);
         filter: brightness(1.5);
     }
 
