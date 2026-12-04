@@ -114,6 +114,21 @@
         font-weight: bold;
     }
 
+    nav a:hover{
+        color: var(--primary);
+        filter: brightness(1.5);
+    }
+
+    nav a[aria-current="page"]{
+        color: var(--accent);
+        border-bottom: 3px solid var(--primary);
+    }
+
+    nav a[aria-current="page"]:hover{
+        color: var(--primary);
+        border-bottom: 3px solid var(--accent);
+    }
+
     main{
         max-inline-size: 150ch;
         margin-inline: auto;
@@ -554,6 +569,8 @@
         border: 2px solid var(--other-accent);
         font-size: 1.5rem;
     }
+
+    
 }
 
 @layer utilities{
