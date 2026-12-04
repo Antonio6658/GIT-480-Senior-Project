@@ -299,8 +299,10 @@
 
     .separator{
         padding-block-start: var(--space-lg);
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: var(--space-lg);
+     
     }
 
     .cards{
