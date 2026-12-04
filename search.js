@@ -236,10 +236,10 @@ function runSearch(event) {
         html += `<div class="hobby-card">
             <img src="${hobby.image}" alt="${hobby.title}">
             <div class="hobby-info">
-                <h3>${hobby.title}</h3>
+                <p>${hobby.title}</p>
                 <p>${hobby.description}</p>
                 <div class="mentors">
-                    <h4>Registered Mentors:</h4>
+                    <p>Registered Mentors:</p>
                     ${mentorsHTML}
                 </div>
             </div>
@@ -307,4 +307,45 @@ searchInput.addEventListener("input", showSuggestions);
 searchButton.addEventListener("click", runSearch);
 searchInput.addEventListener("keyup", (event) => {
     if (event.key === "Enter") runSearch(event);
+});
+
+// Hide booking section when cancel button is clicked
+document.getElementById("cancel-booking-btn").addEventListener("click", () => {
+    document.getElementById("booking-section").style.display = "none";
+});
+
+// Save booked appointment
+document.getElementById("search-booking-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    let mentorUid = document.getElementById("booking-mentor-uid").value;
+    let mentorName = document.getElementById("booking-mentor-name").value;
+    let hobby = document.getElementById("booking-hobby").value;
+    let date = document.getElementById("booking-date").value;
+    let time = document.getElementById("booking-time").value;
+
+    let menteeName = (currentUserData && currentUserData.username) 
+        ? currentUserData.username 
+        : currentUser.email.split("@")[0];
+
+    try {
+        await addDoc(collection(db, "appointments"), {
+            mentorUid: mentorUid,
+            mentorName: mentorName,
+            menteeUid: currentUser.uid,
+            menteeName: menteeName,
+            hobby: hobby,
+            date: date,
+            time: time,
+            status: "Scheduled",
+            createdAt: new Date()
+        });
+
+        alert(`Appointment booked with ${mentorName} for ${hobby} on ${date} at ${time}!`);
+        document.getElementById("search-booking-form").reset();
+        document.getElementById("booking-section").style.display = "none";
+    } catch (error) {
+        console.error("Error booking appointment:", error);
+        alert("Failed to book appointment: " + error.message);
+    }
 });

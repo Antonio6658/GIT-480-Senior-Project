@@ -356,6 +356,81 @@
             max-width: 100%;
         }
     }
+
+    /* LOGIN AND PROFILE DROPDOWNS */
+    #mentor-hobby-group {
+        margin-block-start: var(--space-sm);
+        padding: var(--space-sm);
+        background-color: var(--background);
+        border-left: 3px solid var(--other-accent);
+        border-radius: 4px;
+    }
+
+    #signup-role,
+    #signup-hobby,
+    #hobby {
+        padding: var(--space-sm);
+        margin-block: var(--space-sm);
+        border: var(--border);
+        border-radius: 4px;
+        background-color: var(--card-color);
+        color: var(--font-text);
+        font-family: var(--font-family);
+        font-size: 1rem;
+    }
+
+    /* MENTORS LIST */
+    .mentors {
+        margin-block-start: var(--space-md);
+        padding-block-start: var(--space-sm);
+        border-top: 1px solid var(--accent);
+    }
+
+    .mentors p {
+        font-family: var(--heading);
+        font-weight: bold;
+        color: var(--accent);
+        margin-block-end: var(--space-sm);
+    }
+
+    .mentors ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .mentors li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: var(--space-sm);
+        background-color: var(--background);
+        border: 1px solid var(--primary);
+        border-radius: 6px;
+    }
+
+    /* BOOKING BUTTON */
+    .book-mentor-btn {
+        background-color: var(--primary);
+        color: var(--card-color);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        font-family: var(--font-family);
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .book-mentor-btn:hover {
+        background-color: var(--accent);
+    }
+
 }
 
 @layer utilities{

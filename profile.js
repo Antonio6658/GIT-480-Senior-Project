@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, query, where, collection} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, arrayUnion, query, where, collection} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 // firebase data config for project
 const firebaseConfig = {
@@ -162,8 +162,16 @@ async function loadUserMeetings() {
         // Store all found meetings in a single array
         let allMeetings = [];
 
+        // loads mentee info for meeting
         menteeSnap.forEach((docSnap) => {
             let data = docSnap.data();
+
+            // Start with an empty array, and copy data.notes if it exists
+            let meetingNotes = [];
+            if (data.notes) {
+                meetingNotes = data.notes;
+            }
+
             allMeetings.push({
                 id: docSnap.id,
                 perspective: "Mentee",
@@ -174,12 +182,20 @@ async function loadUserMeetings() {
                 hobby: data.hobby,
                 date: data.date,
                 time: data.time,
+                notes: meetingNotes,
                 status: data.status
             });
         });
 
+        // loads mentor info for meeting
         mentorSnap.forEach((docSnap) => {
             let data = docSnap.data();
+
+            let meetingNotes = [];
+            if (data.notes) {
+                meetingNotes = data.notes;
+            }
+
             allMeetings.push({
                 id: docSnap.id,
                 perspective: "Mentor",
@@ -190,6 +206,7 @@ async function loadUserMeetings() {
                 hobby: data.hobby,
                 date: data.date,
                 time: data.time,
+                notes: meetingNotes,
                 status: data.status
             });
         });
@@ -220,11 +237,40 @@ async function loadUserMeetings() {
                 sessionHobby = meeting.hobby;
             }
 
+             // Build HTML for any notes for meeting
+            let notesHTML = "<p><em>No messages yet.</em></p>";
+
+            if (meeting.notes) {
+                // Convert notes to a list
+                let notesArray = Array.isArray(meeting.notes) 
+                    ? meeting.notes 
+                    : Object.values(meeting.notes);
+
+                if (notesArray.length > 0) {
+                    notesHTML = "<ul>";
+                    for (let note of notesArray) {
+                        notesHTML += `<li>${note}</li>`;
+                    }
+                    notesHTML += "</ul>";
+                }
+            }
+
+            // meeting info card
             meetingsHTML += `
                 <div class="meeting-card">
-                    <h4>${sessionHobby} (${meeting.perspective} Session)</h4>
+                    <h3>${sessionHobby} (${meeting.perspective} Session)</h3>
                     <p><strong>${partnerLabel}</strong></p>
                     <p>Date: ${meeting.date} at ${meeting.time}</p>
+
+                    <div class="meeting-notes">
+                        <h3>Messages:</h3>
+                        ${notesHTML}
+                        <div class="note-input-group">
+                            <input type="text" id="note-input-${meeting.id}" placeholder="Write a message...">
+                            <button type="button" class="send-note-btn" data-id="${meeting.id}">Send</button>
+                        </div>
+                    </div>
+
                     <button type="button" class="cancel-apt-btn" data-id="${meeting.id}">Cancel Meeting</button>
                 </div>
             `;
@@ -237,12 +283,47 @@ async function loadUserMeetings() {
     }
 }
 
-// Listen for clicks on "Cancel Meeting" buttons inside #meetings-list
+// Listen for clicks on buttons for meetings
 document.getElementById("meetings-list").addEventListener("click", async (e) => {
+    // messaging handler
+    if (e.target.classList.contains("send-note-btn")) {
+        let aptId = e.target.getAttribute("data-id");
+        let noteInput = document.getElementById(`note-input-${aptId}`);
+        let noteText = noteInput.value.trim();
+
+        // if notes are blank show alert and have user enter message
+        if (noteText === "") {
+            alert("Please enter a message first.");
+            return;
+        }
+
+        // Get sender's display name
+        let myName = currentUser.email.split("@")[0];
+        if (currentUserData && currentUserData.username) {
+            myName = currentUserData.username;
+        }
+
+        try {
+            // Append the new message to notes array
+            await updateDoc(doc(db, "appointments", aptId), {
+                notes: arrayUnion(`${myName}: ${noteText}`)
+            });
+
+            alert(`Message: "${noteText}" was sent!`);
+
+            // Reload the meetings list so the new message appears immediately
+            loadUserMeetings();
+        } catch (error) {
+            console.error("Error sending message:", error);
+            alert("Could not send message: " + error.message);
+        }
+    }
+
+    // cancelled meeting handler 
     if (e.target.classList.contains("cancel-apt-btn")) {
         let aptId = e.target.getAttribute("data-id");
         try {
-            // Delete the appointment document from Firestore and reload the list
+            // remove meeting from database
             await deleteDoc(doc(db, "appointments", aptId));
             alert("Meeting canceled.");
             loadUserMeetings();
@@ -252,70 +333,3 @@ document.getElementById("meetings-list").addEventListener("click", async (e) => 
         }
     }
 });
-
-// listen for manual meeting form submission
-document.getElementById("apt-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    // get form values
-    let otherPerson = document.getElementById("apt-user").value.trim();
-    let date = document.getElementById("apt-date").value;
-    let time = document.getElementById("apt-time").value;
-
-    // use username if available, otherwise use the first part of their email
-    let myName = currentUser.email.split("@")[0];
-    if (currentUserData && currentUserData.username) {
-        myName = currentUserData.username;
-    }
-
-    // set default values for mentor, mentee, and hobby
-    let mentorUid = "manual";
-    let mentorName = otherPerson;
-    let menteeUid = "manual";
-    let menteeName = otherPerson;
-    let sessionHobby = "General";
-
-    // assign the logged-in user to either the mentor or mentee spot based on their role
-    if (currentUserData.role === "mentor") {
-        mentorUid = currentUser.uid;
-        mentorName = myName;
-    } else if (currentUserData.role === "mentee") {
-        menteeUid = currentUser.uid;
-        menteeName = myName;
-    }
-
-    // use the user's saved hobby if they have one set
-    if (currentUserData.hobby) {
-        sessionHobby = currentUserData.hobby;
-    }
-
-    try {
-        // save meeting to database based on user role
-        await addDoc(collection(db, "appointments"), {
-            mentorUid: mentorUid,
-            mentorName: mentorName,
-            menteeUid: menteeUid,
-            menteeName: menteeName,
-            hobby: sessionHobby,
-            date: date,
-            time: time,
-            status: "Scheduled",
-            createdAt: new Date()
-        });
-
-        // show confirmation to user, clear form, and refresh meetings list
-        alert("Meeting scheduled!");
-        document.getElementById("apt-form").reset();
-        loadUserMeetings();
-    } catch (error) {
-        // error handling
-        console.error("Error scheduling meeting:", error);
-        alert("Failed to schedule meeting: " + error.message);
-    }
-});
-
-
-
-
-
-

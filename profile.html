@@ -72,33 +72,8 @@
                 </form>
             </section>
 
-            <section class="inbox">
-                <h2>Inbox</h2>
-                <form>
-                    <label for="usermsg">Sender ID:</label>
-                    <input type="text" id="usermsg" name="usermsg">
-                    <label for="message">Message:</label>
-                    <textarea id="message" rows="3"></textarea>
-                    <button type="submit">Send Message</button>
-                </form>
-            </section>
-
             <section class="meetings">
-                <h2>Upcoming Meetings <span id="apt-badge" class="badge">0</span></h2>
-                
-                <form id="apt-form">
-                    <label for="apt-user">Meet With:</label>
-                    <input type="text" id="apt-user" name="apt-user" required>
-
-                    <label for="apt-date">Date:</label>
-                    <input type="date" id="apt-date" name="apt-date" required>
-
-                    <label for="apt-time">Time:</label>
-                    <input type="time" id="apt-time" name="apt-time" required>
-
-                    <button type="submit">Schedule Meeting</button>
-                </form>
-
+                <h2>Upcoming Meetings: <span id="apt-badge" class="badge">0</span></h2>
                 <div id="meetings-list"></div>
             </section>
         </div>
