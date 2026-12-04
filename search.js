@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { getAuth, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getFirestore, doc, addDoc, getDoc, getDocs, collection, where, query} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 // firebase data config for project
 const firebaseConfig = {
@@ -22,15 +22,19 @@ let db = getFirestore(app);
 let currentUser = null;
 let currentUserData = null;
 
-
+// listen for auth state change for booking appointments
 onAuthStateChanged(auth, async (user) =>{
+    // if a user is logged in grab profile info
     if(user) {
         currentUser = user;
+        // grab users info from user collection in database
         let userSnap = await getDoc(doc(db, "users", user.uid));
+        // if the document exists save the data to currentUserData
         if(userSnap.exists()){
             currentUserData = userSnap.data();
         }
     } else{
+        // reset user variables if no one is logged in
         currentUser = null;
         currentUserData = null;
     }
@@ -95,11 +99,49 @@ let hobbies = [
         title: "Exercise",
         image: "images/hiking.jpg",
         description: "Expression by exercising. This can include a wide range of hobbies, such as going to the gym, going on hikes, swimming, or any other physical hobby",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     }
 ];
 
+// function to grab all registered mentors from database and add to matching hobbies
+async function loadMentors(){
+    // try catch block for error handling 
+    try{
+        // create a query to find all users registered as mentors
+        let mentorQuery = query(collection(db, "users"), where("role", "==", "mentor"));
+        // store matching documents
+        let querySnapshot = await getDocs(mentorQuery);
+
+        // clear existing mentor arrays in each hobby object to prevent duplicates.
+        for(let hobby of hobbies){
+            hobby.mentors = [];
+        }
+
+        // loop through mentor documents 
+        querySnapshot.forEach((docSnap) => {
+            // extract mentor profile info
+            let mentorData = docSnap.data();
+            // find hobby object in array that matches mentor hobby
+            let matchingHobby = hobbies.find(h => h.title === mentorData.hobby);
+
+            // if a hobby is found add mentor details to that hobby array
+            if(matchingHobby) {
+                matchingHobby.mentors.push({
+                    uid: docSnap.id,
+                    // uses mentor username if available, otherwise use default username
+                    username: mentorData.username ? mentorData.username : mentorData.email.split("@")[0],
+                    // uses mentor bio if available, otherwise set a default bio
+                    bio: mentorData.bio ? mentorData.bio : "Available for mentoring sessions."
+                });
+            }
+        });
+    }catch (error) {
+        console.error("Error loading mentors: ", error);
+    }
+}
+
+// call function when page loads to have info ready for user
+loadMentors();
 
 
 // variables to store the search input, search button, and results container
@@ -165,13 +207,42 @@ function runSearch(event) {
     for (let hobby of hobbies) {
     // checks if the hobby title includes user's search query
     if (hobby.title.toLowerCase().includes(userQuery)) {
+
+        // variable to store list for mentors
+        let mentorsHTML = "";
+        // display placeholder message if no mentors are registered
+            if (hobby.mentors.length === 0) {
+                mentorsHTML = "<p>No registered mentors for this hobby yet.</p>";
+            } else {
+                // build an unordered list with each registered mentor name
+                mentorsHTML = "<ul>";
+                for (let mentor of hobby.mentors) {
+                    // store mentor information inside attribute
+                    mentorsHTML += `
+                        <li>
+                            <strong>${mentor.username}</strong> - ${mentor.bio}
+                            <button type="button" class="book-mentor-btn" 
+                                data-uid="${mentor.uid}" 
+                                data-username="${mentor.username}" 
+                                data-hobby="${hobby.title}">
+                                Book Appointment
+                            </button>
+                        </li>`;
+                }
+                mentorsHTML += "</ul>";
+            }
+
+            // combine hobby image, title, description and mentor list into a card
         html += `<div class="hobby-card">
-                 <img src="${hobby.image}" alt="${hobby.title}">
-                 <div class="hobby-info">
-                 <h3>${hobby.title}</h3>
-                 <p>${hobby.description}</p>
-                 <div class="mentors">Mentors: ${hobby.mentors.join(", ")}</div>
-        </div>
+            <img src="${hobby.image}" alt="${hobby.title}">
+            <div class="hobby-info">
+                <h3>${hobby.title}</h3>
+                <p>${hobby.description}</p>
+                <div class="mentors">
+                    <h4>Registered Mentors:</h4>
+                    ${mentorsHTML}
+                </div>
+            </div>
         </div>`;
     }
   }

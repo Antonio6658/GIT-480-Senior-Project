@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { getAuth, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, query, where, collection} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 // firebase data config for project
 const firebaseConfig = {
@@ -47,20 +47,21 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         // use username if Active, will show email if no username set.
-        let displayName;
-        if(currentUserData.username) {
-            displayName = currentUserData.username;
-        } else{
-            displayName = user.email;
-        }
+        let displayName = currentUserData.username ? currentUserData.username : user.email;
+        // display their role next to their name if set
+        let roleLabel = currentUserData.role ? ` (${currentUserData.role})` : "";
 
         // Shows active user info and reveals controls
-        authStatus.textContent = `Logged in as ${displayName}`;
+        authStatus.textContent = `Logged in as ${displayName}${roleLabel}`;
         logoutBtn.style.display = "inline-block";
         dashContent.style.display = "block";
 
-        // load user data into page
+        // load user data into settings form
         populateProfile(currentUserData);
+
+        // load all upcoming meetings for this user from db
+        loadUserMeetings();
+
     } else{
         // redirect users to the login page if not verified
         window.location.href = "login.html";
@@ -101,6 +102,7 @@ function populateProfile(data){
             radio.checked = true;
         }
     }
+}
 
     // event listener
     document.getElementById("profile-form").addEventListener("submit", async (e) =>{
@@ -141,6 +143,8 @@ function populateProfile(data){
         alert("failed to update:" + error.message);
     }
 });
-}
+
+
+
 
 
