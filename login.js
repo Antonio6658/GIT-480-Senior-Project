@@ -21,10 +21,28 @@ let db = getFirestore(app);
 // variable that displays messages
 let authMessage = document.getElementById("auth-message");
 
+// added to pause automatic redirects while new acc is saving
+    isSigningUp = false;
+
 // automatically redirect to profile dashboard if already logged in
 onAuthStateChanged(auth, (user) => {
-    if (user) {
+    if (user && !isSigningUp) {
         window.location.href = "profile.html";
+    }
+});
+
+// variables for role dropdown and mentor hobby container
+let roleSelect = document.getElementById("signup-role");
+let hobbyGroup = document.getElementById("mentor-hobby-group");
+
+// event listener shows the hobby dropdown only if mentor is selected
+roleSelect.addEventListener("change", () => {
+    if(roleSelect.value === "mentor"){
+        // reveal dropdown for mentors
+        hobbyGroup.style.display = "block";
+    } else {
+        // hide for mentees
+        hobbyGroup.style.display = "none";
     }
 });
 
@@ -66,10 +84,17 @@ signupForm.addEventListener("submit", async (e) =>{
     // prevent default submission
     e.preventDefault();
 
+    // added to pause automatic redirects while new acc is saving
+    isSigningUp = true;
+
     // store user email in variable
     let email = document.getElementById("signup-email").value;
     // store user password in variable
     let password = document.getElementById("signup-password").value;
+    // store user role in variable
+    let role = document.getElementById("signup-role").value;
+    // store user hobby in variable
+    let hobby = document.getElementById("signup-hobby").value;
     
     // try catch block
     try{
@@ -83,9 +108,11 @@ signupForm.addEventListener("submit", async (e) =>{
         // send user info to database
         await setDoc(doc(db, "users", user.uid), {
             email: user.email,
+            // create default username from before the @ symbol
             username: email.split("@")[0],
             bio: "",
-            hobby: "",
+            // save the selected hobby if signed up as mentor
+            hobby: role === "mentor" ? hobby : "",
             role: "",
             blockedUsers: [],
             createdAt: new Date()
@@ -97,6 +124,10 @@ signupForm.addEventListener("submit", async (e) =>{
 
     // error message catch block shows firebase error
     catch(error){
+        // reset value if signup fails 
+        isSigningUp = false;
+
+        // log errors to console.
         console.error(error);
         authMessage.textContent = "Sign up failed: " + error.message;
         authMessage.style.color = "red";
