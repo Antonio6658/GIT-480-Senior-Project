@@ -15,9 +15,9 @@ let hobbies = [
         mentors: ["N/A"]
     },
     {
-        title: "Guitar",
+        title: "Music",
         image: "images/playing-guitar.jpg",
-        description: "A creative way to make music using various styles.",
+        description: "Using different instruments to create music.",
         // will replace with actual registered mentors and their profile info
         mentors: ["N/A"]
     },
@@ -28,6 +28,23 @@ let hobbies = [
         // will replace with actual registered mentors and their profile info
         mentors: ["N/A"]
     },
+
+    {
+        title: "Photography",
+        image: "images/photography.jpg",
+        description: "Capturing images from the world around you. Using a camera to showcase the best of what Earth has to offer.",
+        // will replace with actual registered mentors and their profile info
+        mentors: ["N/A"]
+    },
+
+    {
+        title: "Woodworking",
+        image: "images/woodworking.jpg",
+        description: "Using various tools to carve out different art pieces, tables, or any other creation from wood.",
+        // will replace with actual registered mentors and their profile info
+        mentors: ["N/A"]
+    },
+
     {
         title: "Drawing",
         image: "images/drawing.jpg",
@@ -35,8 +52,17 @@ let hobbies = [
         // will replace with actual registered mentors and their profile info
         mentors: ["N/A"]
     },
+
     {
-        title: "Gym/Working Out",
+        title: "Collecting",
+        image: "images/shells.jpg",
+        description: "Collecting various items. Whether it be shells, coins, playing cards, or anything collectible.",
+        // will replace with actual registered mentors and their profile info
+        mentors: ["N/A"]
+    },
+
+    {
+        title: "Exercise",
         image: "images/hiking.jpg",
         description: "Expression by exercising. This can include a wide range of hobbies, such as going to the gym, going on hikes, swimming, or any other physical hobby",
         // will replace with actual registered mentors and their profile info

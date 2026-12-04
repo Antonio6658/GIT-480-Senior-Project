@@ -49,7 +49,17 @@
 
             <label for="signup-password">Password:</label>
             <input type="password" id="signup-password" name="password" required>
+
+            <label for="signup-role">I want to join as a:</label>
+            <select name="role" id="signup-role" required>
+                <option value="mentee">Mentee (Learning)</option>
+                <option value="mentor">Mentor (Teaching)</option>
+            </select>
             
+            <div id="mentor-hobby-group" style="display:none;">
+                <label for="signup-hobby">Select Your Hobby to Mentor:</label>
+            </div>
+
             <button type="submit">Sign Up Now</button>
         </form>
     </main>
