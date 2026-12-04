@@ -247,7 +247,7 @@
         flex-direction: column;
    }
 
-    .hobby-desc h3 {
+    .hobby-desc h2 {
         margin-top: 0;
         margin-block-end: 0.5rem;
     }
@@ -255,6 +255,16 @@
     .hobby-desc p {
         margin-bottom: 0;
         font-size: 0.95rem; 
+    }
+
+
+    .hobby-card{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .hobby-card img{
+        border-radius: 4px;
     }
 
     .intro-desc {
@@ -394,17 +404,18 @@
         font-size: 1rem;
     }
 
+
     /* MENTORS LIST */
     .mentors {
         margin-block-start: var(--space-md);
         padding-block-start: var(--space-sm);
-        border-top: 1px solid var(--accent);
+        border-top: 1px solid var(--other-accent);
     }
 
-    .mentors p {
-        font-family: var(--heading);
-        font-weight: bold;
+    .mentors h3{
         color: var(--accent);
+    }
+    .mentors p {
         margin-block-end: var(--space-sm);
     }
 
@@ -557,6 +568,12 @@
         color: var(--accent);
         gap: var(--space-lg);
         padding-inline-start: 2rem 4rem;
+    }
+
+    .support, .trend{
+        margin-block-start: var(--space-md);
+        padding-block-start: var(--space-sm);
+        border-top: 1px solid var(--other-accent);
     }
 
     .github-info{

@@ -236,10 +236,10 @@ function runSearch(event) {
         html += `<div class="hobby-card">
             <img src="${hobby.image}" alt="${hobby.title}">
             <div class="hobby-info">
-                <p>${hobby.title}</p>
+                <h2>${hobby.title}</h2>
                 <p>${hobby.description}</p>
                 <div class="mentors">
-                    <p>Registered Mentors:</p>
+                    <h3>Registered Mentors:</h3>
                     ${mentorsHTML}
                 </div>
             </div>
