@@ -532,8 +532,7 @@
     .cancel-apt-btn:hover {
         opacity: 0.85;
     }
-/* 
-    supported hobbies on search page. */
+/* supported hobbies on search page. */
     .supported-hobbies{
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
@@ -543,6 +542,17 @@
         color: var(--accent);
         gap: var(--space-lg);
         padding-inline-start: 2rem 4rem;
+    }
+
+    .github-info{
+        max-inline-size: 100%;
+    }
+    .github-info a{
+        border-bottom: 1px solid var(--primary);
+    }
+    .github-info a:hover{
+        border: 2px solid var(--other-accent);
+        font-size: 1.5rem;
     }
 }
 
@@ -558,6 +568,7 @@
     .card h3{
         margin-bottom: -0.7rem;
     }
+
 }
 
 @layer overrides{
