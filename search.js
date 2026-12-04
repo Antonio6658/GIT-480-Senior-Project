@@ -1,64 +1,94 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { getAuth, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+// firebase data config for project
+const firebaseConfig = {
+  apiKey: "AIzaSyDOX6AvsgG-eIW6C9630oSY-2_ZZYK5bG0",
+  authDomain: "git480seniorproject.firebaseapp.com",
+  projectId: "git480seniorproject",
+  storageBucket: "git480seniorproject.firebasestorage.app",
+  messagingSenderId: "986353334925",
+  appId: "1:986353334925:web:c72e8ba96560417cbd40c4",
+  measurementId: "G-EFHRP9N4TQ"
+};
+
+// variables for app, authentication and database
+let app = initializeApp(firebaseConfig);
+let auth = getAuth(app);
+let db = getFirestore(app);
+
+// user variables for holding user data
+let currentUser = null;
+let currentUserData = null;
+
+
+onAuthStateChanged(auth, async (user) =>{
+    if(user) {
+        currentUser = user;
+        let userSnap = await getDoc(doc(db, "users", user.uid));
+        if(userSnap.exists()){
+            currentUserData = userSnap.data();
+        }
+    } else{
+        currentUser = null;
+        currentUserData = null;
+    }
+});
+
 // Hobbies object to hold registered hobbies, will add more or change function to be handled on the firebase storage backend. 
 let hobbies = [
     {
         title: "Chess",
         image: "images/chess.jpg",
         description: "A two player strategy board game where each player has 16 pieces and the goal of the game is to trap the opponent's king in checkmate.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
     {
         title: "Video Games",
         image: "images/pcgaming.jpg",
         description: "Using a device to play games on a screen and using a controller or keyboard. PC, Consoles, handheld consoles. Some examples include using a personal computer, Playstation, Switch.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
     {
         title: "Music",
         image: "images/playing-guitar.jpg",
         description: "Using different instruments to create music.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
     {
         title: "Cooking",
         image: "images/cooking.jpg",
         description: "A creative method to experiment in the kitchen. Using different flavors and sharing food with others.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
 
     {
         title: "Photography",
         image: "images/photography.jpg",
         description: "Capturing images from the world around you. Using a camera to showcase the best of what Earth has to offer.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
 
     {
         title: "Woodworking",
         image: "images/woodworking.jpg",
         description: "Using various tools to carve out different art pieces, tables, or any other creation from wood.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
 
     {
         title: "Drawing",
         image: "images/drawing.jpg",
         description: "On paper or digital canvas, making creative images by using various techniques to showcase a person's talent and skill.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
 
     {
         title: "Collecting",
         image: "images/shells.jpg",
         description: "Collecting various items. Whether it be shells, coins, playing cards, or anything collectible.",
-        // will replace with actual registered mentors and their profile info
-        mentors: ["N/A"]
+        mentors: []
     },
 
     {
@@ -69,6 +99,8 @@ let hobbies = [
         mentors: ["N/A"]
     }
 ];
+
+
 
 // variables to store the search input, search button, and results container
 let searchInput = document.querySelector(".search-bar input");
